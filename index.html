@@ -1,0 +1,1960 @@
+/home/claude/coagulopathy-simulation.html
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICU Coagulopathy Clinical Decision Simulation | University of Lynchburg DMSc</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* WCAG AA Compliant Color Palette */
+            --primary-red: #C41E3A;
+            --primary-red-dark: #9A1830;
+            --primary-red-light: #E85A6B;
+            --gray-dark: #4A4A4A;
+            --gray-medium: #6B6B6B;
+            --gray-light: #F5F5F5;
+            --white: #FFFFFF;
+            --black: #1A1A1A;
+            --success-green: #2E7D32;
+            --success-bg: #E8F5E9;
+            --warning-amber: #F57C00;
+            --warning-bg: #FFF3E0;
+            --info-blue: #1565C0;
+            --info-bg: #E3F2FD;
+            --error-red: #C62828;
+            --error-bg: #FFEBEE;
+            --sidebar-bg: #FAFAFA;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            --card-shadow-hover: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--black);
+            background-color: var(--gray-light);
+            min-height: 100vh;
+        }
+
+        /* Skip Link for Accessibility */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary-red);
+            color: var(--white);
+            padding: 8px 16px;
+            z-index: 1000;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Header */
+        header {
+            background: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            height: 50px;
+            width: auto;
+        }
+
+        .header-title {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 1.1rem;
+            color: var(--gray-dark);
+            font-weight: 700;
+        }
+
+        .progress-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--gray-medium);
+        }
+
+        .progress-badge {
+            background: var(--primary-red);
+            color: var(--white);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Content Area */
+        .content-area {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .sidebar-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-title {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 1rem;
+            color: var(--primary-red);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-red);
+        }
+
+        .key-point {
+            padding: 0.75rem;
+            background: var(--gray-light);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            border-left: 3px solid var(--primary-red);
+        }
+
+        .key-point:last-child {
+            margin-bottom: 0;
+        }
+
+        .key-point strong {
+            color: var(--primary-red-dark);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            padding: 3rem;
+            text-align: center;
+        }
+
+        .intro-logo {
+            width: 200px;
+            margin-bottom: 2rem;
+        }
+
+        .intro-title {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 2rem;
+            color: var(--primary-red);
+            margin-bottom: 0.5rem;
+        }
+
+        .intro-subtitle {
+            font-size: 1.25rem;
+            color: var(--gray-medium);
+            margin-bottom: 2rem;
+        }
+
+        .intro-description {
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            text-align: left;
+            background: var(--gray-light);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .objectives-section {
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            text-align: left;
+        }
+
+        .objectives-title {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 1.25rem;
+            color: var(--primary-red);
+            margin-bottom: 1rem;
+        }
+
+        .objectives-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .objectives-list li {
+            padding: 0.75rem 1rem;
+            background: var(--white);
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .bloom-tag {
+            background: var(--primary-red);
+            color: var(--white);
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Case Selection */
+        .case-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .case-card {
+            background: var(--white);
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .case-card:hover:not(.completed):not(:disabled) {
+            border-color: var(--primary-red);
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .case-card:focus {
+            outline: 3px solid var(--primary-red);
+            outline-offset: 2px;
+        }
+
+        .case-card.completed {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: var(--success-bg);
+            border-color: var(--success-green);
+        }
+
+        .case-card.completed::after {
+            content: '✓ Completed';
+            display: block;
+            margin-top: 1rem;
+            color: var(--success-green);
+            font-weight: 600;
+        }
+
+        .case-number {
+            display: inline-block;
+            background: var(--primary-red);
+            color: var(--white);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .case-title {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 1.1rem;
+            color: var(--black);
+            margin-bottom: 0.5rem;
+        }
+
+        .case-preview {
+            font-size: 0.9rem;
+            color: var(--gray-medium);
+        }
+
+        /* Scenario Content */
+        .scenario-screen {
+            display: none;
+        }
+
+        .scenario-screen.active {
+            display: block;
+        }
+
+        .scenario-header {
+            background: linear-gradient(135deg, var(--primary-red), var(--primary-red-dark));
+            color: var(--white);
+            padding: 1.5rem 2rem;
+        }
+
+        .scenario-title {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .scenario-part {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .scenario-body {
+            padding: 2rem;
+        }
+
+        .patient-card {
+            background: var(--info-bg);
+            border: 1px solid var(--info-blue);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .patient-card h3 {
+            color: var(--info-blue);
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .vital-item {
+            background: var(--white);
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .vital-label {
+            font-size: 0.8rem;
+            color: var(--gray-medium);
+            display: block;
+        }
+
+        .vital-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--black);
+        }
+
+        .vital-value.critical {
+            color: var(--error-red);
+        }
+
+        .nurse-call {
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-amber);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .nurse-call-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--warning-amber);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-section {
+            background: var(--gray-light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-text {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 1.1rem;
+            color: var(--black);
+            margin-bottom: 1rem;
+        }
+
+        /* Decision Buttons */
+        .decision-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .decision-btn {
+            background: var(--white);
+            border: 2px solid var(--primary-red);
+            color: var(--primary-red);
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .decision-btn:hover {
+            background: var(--primary-red);
+            color: var(--white);
+        }
+
+        .decision-btn:focus {
+            outline: 3px solid var(--primary-red-light);
+            outline-offset: 2px;
+        }
+
+        .decision-btn .option-letter {
+            background: var(--primary-red);
+            color: var(--white);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .decision-btn:hover .option-letter {
+            background: var(--white);
+            color: var(--primary-red);
+        }
+
+        /* Multi-select Lab Options */
+        .lab-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .lab-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--white);
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lab-option:hover {
+            border-color: var(--primary-red);
+        }
+
+        .lab-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary-red);
+        }
+
+        .lab-option.selected {
+            background: var(--primary-red);
+            color: var(--white);
+            border-color: var(--primary-red);
+        }
+
+        .lab-option label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .submit-labs-btn {
+            background: var(--primary-red);
+            color: var(--white);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .submit-labs-btn:hover {
+            background: var(--primary-red-dark);
+        }
+
+        .submit-labs-btn:focus {
+            outline: 3px solid var(--primary-red-light);
+            outline-offset: 2px;
+        }
+
+        /* Feedback Sections */
+        .feedback-card {
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feedback-optimal {
+            background: var(--success-bg);
+            border: 1px solid var(--success-green);
+        }
+
+        .feedback-suboptimal {
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-amber);
+        }
+
+        .feedback-incorrect {
+            background: var(--error-bg);
+            border: 1px solid var(--error-red);
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .feedback-optimal .feedback-header {
+            color: var(--success-green);
+        }
+
+        .feedback-suboptimal .feedback-header {
+            color: var(--warning-amber);
+        }
+
+        .feedback-incorrect .feedback-header {
+            color: var(--error-red);
+        }
+
+        .consequence-card {
+            background: var(--gray-light);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 4px solid var(--warning-amber);
+        }
+
+        .consequence-card h4 {
+            font-size: 0.9rem;
+            color: var(--warning-amber);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Lab Results */
+        .lab-results {
+            background: var(--white);
+            border: 1px solid #E0E0E0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .lab-results-header {
+            background: var(--gray-light);
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .lab-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1px;
+            background: #E0E0E0;
+        }
+
+        .lab-result-item {
+            background: var(--white);
+            padding: 1rem;
+        }
+
+        .lab-result-label {
+            font-size: 0.85rem;
+            color: var(--gray-medium);
+        }
+
+        .lab-result-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .lab-result-value.abnormal {
+            color: var(--error-red);
+        }
+
+        .lab-result-value.abnormal::after {
+            content: ' ↓';
+        }
+
+        .lab-result-value.abnormal-high::after {
+            content: ' ↑';
+        }
+
+        /* TEG Results */
+        .teg-results {
+            background: var(--info-bg);
+            border: 1px solid var(--info-blue);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .teg-results h3 {
+            color: var(--info-blue);
+            margin-bottom: 1rem;
+        }
+
+        .teg-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .teg-item {
+            background: var(--white);
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .teg-label {
+            font-size: 0.8rem;
+            color: var(--gray-medium);
+        }
+
+        .teg-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Continue Button */
+        .continue-btn {
+            background: var(--primary-red);
+            color: var(--white);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .continue-btn:hover {
+            background: var(--primary-red-dark);
+        }
+
+        .continue-btn:focus {
+            outline: 3px solid var(--primary-red-light);
+            outline-offset: 2px;
+        }
+
+        /* Case Summary */
+        .case-summary {
+            background: var(--gray-light);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .summary-title {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 1.5rem;
+            color: var(--primary-red);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .summary-section {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .summary-section h4 {
+            color: var(--primary-red);
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+
+        .decision-recap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .decision-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: var(--gray-light);
+            border-radius: 4px;
+        }
+
+        .decision-item.optimal {
+            background: var(--success-bg);
+        }
+
+        .decision-item.suboptimal {
+            background: var(--warning-bg);
+        }
+
+        .key-learning-points {
+            list-style: none;
+        }
+
+        .key-learning-points li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #E0E0E0;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .key-learning-points li:last-child {
+            border-bottom: none;
+        }
+
+        .return-btn {
+            background: var(--gray-dark);
+            color: var(--white);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        .return-btn:hover {
+            background: var(--black);
+        }
+
+        /* Certificate Screen */
+        .certificate-screen {
+            display: none;
+            padding: 2rem;
+        }
+
+        .certificate-screen.active {
+            display: block;
+        }
+
+        .certificate {
+            background: var(--white);
+            border: 8px double var(--primary-red);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .certificate-logo {
+            width: 150px;
+            margin-bottom: 1.5rem;
+        }
+
+        .certificate-header {
+            font-size: 0.9rem;
+            color: var(--gray-medium);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .certificate-title {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 2rem;
+            color: var(--primary-red);
+            margin-bottom: 1.5rem;
+        }
+
+        .certificate-body {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .certificate-name {
+            font-family: 'Merriweather', Georgia, serif;
+            font-size: 1.5rem;
+            color: var(--black);
+            border-bottom: 2px solid var(--primary-red);
+            padding-bottom: 0.5rem;
+            margin: 1rem auto;
+            max-width: 400px;
+        }
+
+        .certificate-details {
+            background: var(--gray-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+
+        .certificate-details h4 {
+            color: var(--primary-red);
+            margin-bottom: 0.75rem;
+        }
+
+        .certificate-details ul {
+            list-style: none;
+        }
+
+        .certificate-details li {
+            padding: 0.25rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .certificate-date {
+            font-size: 0.9rem;
+            color: var(--gray-medium);
+            margin-top: 1.5rem;
+        }
+
+        .certificate-id {
+            font-size: 0.8rem;
+            color: var(--gray-medium);
+            font-family: monospace;
+        }
+
+        .certificate-actions {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .print-btn {
+            background: var(--primary-red);
+            color: var(--white);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .print-btn:hover {
+            background: var(--primary-red-dark);
+        }
+
+        .download-btn {
+            background: var(--gray-dark);
+            color: var(--white);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: var(--black);
+        }
+
+        /* Name Input Modal */
+        .name-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .name-modal.active {
+            display: flex;
+        }
+
+        .name-modal-content {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .name-modal h3 {
+            margin-bottom: 1rem;
+            color: var(--primary-red);
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: var(--primary-red);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+
+            .intro-screen,
+            .scenario-body {
+                padding: 1.5rem;
+            }
+
+            .intro-title {
+                font-size: 1.5rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .certificate {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            header, .sidebar, .certificate-actions {
+                display: none !important;
+            }
+
+            .main-container {
+                display: block;
+            }
+
+            .certificate {
+                border: 4px double var(--primary-red);
+            }
+        }
+
+        /* Screen Reader Only */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Focus visible for keyboard navigation */
+        :focus-visible {
+            outline: 3px solid var(--primary-red);
+            outline-offset: 2px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scenario-screen.active {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header>
+        <div class="header-content">
+            <div class="logo-section">
+                <svg class="logo" viewBox="0 0 200 60" role="img" aria-label="University of Lynchburg DMSc Program Logo">
+                    <!-- Hexagon shapes -->
+                    <polygon points="25,8 38,15 38,30 25,37 12,30 12,15" fill="#C41E3A"/>
+                    <polygon points="38,23 51,30 51,45 38,52 25,45 25,30" fill="#808080"/>
+                    <polygon points="12,23 25,30 25,45 12,52 -1,45 -1,30" fill="#B0B0B0"/>
+                    <!-- DMSc Text -->
+                    <text x="60" y="42" font-family="Arial Black, sans-serif" font-size="32" font-weight="900" fill="#C41E3A">DMSc</text>
+                </svg>
+                <span class="header-title">University of Lynchburg</span>
+            </div>
+            <div class="progress-indicator" id="progressIndicator">
+                <span>Cases Completed:</span>
+                <span class="progress-badge" id="progressBadge">0 / 3</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container" id="main-content">
+        <div class="content-area" id="contentArea">
+            <!-- Intro Screen -->
+            <div class="scenario-screen active" id="introScreen">
+                <div class="intro-screen">
+                    <svg class="intro-logo" viewBox="0 0 200 60" role="img" aria-label="DMSc Logo">
+                        <polygon points="25,8 38,15 38,30 25,37 12,30 12,15" fill="#C41E3A"/>
+                        <polygon points="38,23 51,30 51,45 38,52 25,45 25,30" fill="#808080"/>
+                        <polygon points="12,23 25,30 25,45 12,52 -1,45 -1,30" fill="#B0B0B0"/>
+                        <text x="60" y="42" font-family="Arial Black, sans-serif" font-size="32" font-weight="900" fill="#C41E3A">DMSc</text>
+                    </svg>
+                    
+                    <h1 class="intro-title">ICU Coagulopathy Clinical Decision Simulation</h1>
+                    <p class="intro-subtitle">Critical Care Medicine II – Week 2</p>
+
+                    <div class="intro-description">
+                        <p>Welcome to this interactive clinical decision-making simulation. You will manage three critically ill patients presenting with different coagulopathies in the ICU setting. Each case will require you to assess the patient, order appropriate laboratory studies, interpret results, and make treatment decisions.</p>
+                        <p style="margin-top: 1rem;"><strong>Instructions:</strong> Select each case to begin. Your decisions will lead to realistic clinical consequences. Complete all three cases to receive your certificate of completion.</p>
+                    </div>
+
+                    <div class="objectives-section">
+                        <h2 class="objectives-title">Learning Objectives</h2>
+                        <ul class="objectives-list" role="list">
+                            <li>
+                                <span class="bloom-tag">ANALYZE</span>
+                                <span>Recognize and differentiate ICU presentations of major coagulopathies including HIT, HUS, TTP, and DIC</span>
+                            </li>
+                            <li>
+                                <span class="bloom-tag">EVALUATE</span>
+                                <span>Interpret laboratory findings and scoring tools (4Ts, PLASMIC, ISTH DIC) to guide diagnosis</span>
+                            </li>
+                            <li>
+                                <span class="bloom-tag">APPLY</span>
+                                <span>Use thromboelastography (TEG) parameters to guide targeted transfusion therapy</span>
+                            </li>
+                            <li>
+                                <span class="bloom-tag">CREATE</span>
+                                <span>Develop appropriate management plans based on coagulopathy phenotype and clinical context</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <h2 class="objectives-title" style="text-align: center; margin-bottom: 1rem;">Select a Case to Begin</h2>
+                    <div class="case-selection">
+                        <button class="case-card" id="case1Card" onclick="startCase(1)" aria-describedby="case1desc">
+                            <span class="case-number">1</span>
+                            <h3 class="case-title">Sepsis-Associated Bleeding</h3>
+                            <p class="case-preview" id="case1desc">55-year-old male in septic shock with diffuse bleeding and thrombocytopenia</p>
+                        </button>
+                        <button class="case-card" id="case2Card" onclick="startCase(2)" aria-describedby="case2desc">
+                            <span class="case-number">2</span>
+                            <h3 class="case-title">Post-Surgical Neurologic Change</h3>
+                            <p class="case-preview" id="case2desc">42-year-old female with altered mental status and petechiae after knee replacement</p>
+                        </button>
+                        <button class="case-card" id="case3Card" onclick="startCase(3)" aria-describedby="case3desc">
+                            <span class="case-number">3</span>
+                            <h3 class="case-title">Post-Cardiac Surgery Thrombosis</h3>
+                            <p class="case-preview" id="case3desc">68-year-old male with new DVT one week after CABG surgery</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Case 1: DIC -->
+            <div class="scenario-screen" id="case1Screen"></div>
+
+            <!-- Case 2: TTP -->
+            <div class="scenario-screen" id="case2Screen"></div>
+
+            <!-- Case 3: HIT -->
+            <div class="scenario-screen" id="case3Screen"></div>
+
+            <!-- Certificate Screen -->
+            <div class="certificate-screen" id="certificateScreen">
+                <div class="certificate" id="certificate">
+                    <svg class="certificate-logo" viewBox="0 0 200 60" role="img" aria-label="DMSc Logo">
+                        <polygon points="25,8 38,15 38,30 25,37 12,30 12,15" fill="#C41E3A"/>
+                        <polygon points="38,23 51,30 51,45 38,52 25,45 25,30" fill="#808080"/>
+                        <polygon points="12,23 25,30 25,45 12,52 -1,45 -1,30" fill="#B0B0B0"/>
+                        <text x="60" y="42" font-family="Arial Black, sans-serif" font-size="32" font-weight="900" fill="#C41E3A">DMSc</text>
+                    </svg>
+                    <p class="certificate-header">University of Lynchburg Doctor of Medical Science Program</p>
+                    <h2 class="certificate-title">Certificate of Completion</h2>
+                    <p class="certificate-body">This certifies that</p>
+                    <p class="certificate-name" id="certificateName">[Student Name]</p>
+                    <p class="certificate-body">has successfully completed the</p>
+                    <p style="font-weight: 600; font-size: 1.2rem; margin-bottom: 1rem;">ICU Coagulopathy Clinical Decision Simulation</p>
+                    <p class="certificate-body">Critical Care Medicine II – Week 2</p>
+                    
+                    <div class="certificate-details">
+                        <h4>Cases Completed:</h4>
+                        <ul>
+                            <li>✓ Case 1: Sepsis-Associated DIC</li>
+                            <li>✓ Case 2: Thrombotic Thrombocytopenic Purpura (TTP)</li>
+                            <li>✓ Case 3: Heparin-Induced Thrombocytopenia (HIT)</li>
+                        </ul>
+                    </div>
+                    
+                    <p class="certificate-date" id="certificateDate"></p>
+                    <p class="certificate-id" id="certificateId"></p>
+                </div>
+                <div class="certificate-actions">
+                    <button class="print-btn" onclick="window.print()">🖨️ Print Certificate</button>
+                    <button class="download-btn" onclick="downloadCertificate()">⬇️ Download as Image</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-card" id="keyPointsCard">
+                <h2 class="sidebar-title">📋 Key Reference Points</h2>
+                <div id="keyPointsContent">
+                    <div class="key-point">
+                        <strong>DIC</strong>
+                        Prolonged PT/PTT, low fibrinogen, high D-dimer, thrombocytopenia
+                    </div>
+                    <div class="key-point">
+                        <strong>TTP</strong>
+                        MAHA + thrombocytopenia + neurologic symptoms, normal PT/PTT
+                    </div>
+                    <div class="key-point">
+                        <strong>HIT</strong>
+                        Thrombocytopenia + thrombosis after heparin, normal PT/PTT
+                    </div>
+                    <div class="key-point">
+                        <strong>HUS</strong>
+                        MAHA + thrombocytopenia + severe AKI, often post-diarrheal
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-card">
+                <h2 class="sidebar-title">🔬 TEG Quick Guide</h2>
+                <div class="key-point">
+                    <strong>R Time (Prolonged)</strong>
+                    → Give FFP (factor deficiency)
+                </div>
+                <div class="key-point">
+                    <strong>K Time / α Angle</strong>
+                    → Give Cryoprecipitate (fibrinogen)
+                </div>
+                <div class="key-point">
+                    <strong>MA (Low)</strong>
+                    → Give Platelets
+                </div>
+                <div class="key-point">
+                    <strong>LY30 (Elevated)</strong>
+                    → Give TXA (fibrinolysis)
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Name Input Modal -->
+    <div class="name-modal" id="nameModal" role="dialog" aria-labelledby="nameModalTitle" aria-modal="true">
+        <div class="name-modal-content">
+            <h3 id="nameModalTitle">Enter Your Name for Certificate</h3>
+            <input type="text" id="studentNameInput" class="name-input" placeholder="Enter your full name" aria-label="Your full name">
+            <button class="continue-btn" onclick="generateCertificate()">Generate Certificate</button>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        const state = {
+            completedCases: [],
+            currentCase: null,
+            currentStep: 0,
+            caseDecisions: {},
+            studentName: ''
+        };
+
+        // Case Data
+        const cases = {
+            1: {
+                title: 'Sepsis-Associated DIC',
+                diagnosis: 'Disseminated Intravascular Coagulation (DIC)',
+                steps: [
+                    {
+                        part: 'Part 1 – ICU Deterioration',
+                        patientInfo: {
+                            description: 'A 55-year-old male is in the ICU for septic shock secondary to pneumonia, ICU day #3. He is intubated and mechanically ventilated, receiving norepinephrine at 0.18 mcg/kg/min.',
+                            nurseCall: '"He\'s bleeding from his IV sites, has blood in his urine, and petechiae on his chest."',
+                            vitals: [
+                                { label: 'Temp', value: '39.1°C', critical: true },
+                                { label: 'HR', value: '126 bpm', critical: true },
+                                { label: 'BP', value: '86/48 (MAP 61)', critical: true },
+                                { label: 'SpO₂', value: '93% on FiO₂ 0.60', critical: false },
+                                { label: 'UOP', value: '0.2 mL/kg/hr x 6hr', critical: true }
+                            ],
+                            exam: 'Oozing from IV sites and oral mucosa, petechiae on chest and upper extremities, no focal neurologic changes (sedated), mild abdominal tenderness (non-distended).'
+                        },
+                        question: 'What is your initial approach?',
+                        type: 'single',
+                        options: [
+                            { id: 'A', text: 'Immediately transfuse platelets and FFP', optimal: false },
+                            { id: 'B', text: 'Order a broad lab evaluation for coagulopathy and bleeding', optimal: true },
+                            { id: 'C', text: 'Stop heparin products and start argatroban immediately', optimal: false },
+                            { id: 'D', text: 'Call for emergent CT head/chest/abdomen for occult hemorrhage', optimal: false }
+                        ],
+                        feedback: {
+                            'B': {
+                                type: 'optimal',
+                                title: 'Excellent Clinical Reasoning',
+                                message: 'You need data before targeted treatment. The presentation suggests a consumptive coagulopathy, but several diagnoses remain possible. A systematic lab evaluation will help differentiate DIC, HIT, TTP, and other causes.'
+                            },
+                            'A': {
+                                type: 'suboptimal',
+                                title: 'Reasonable but Incomplete',
+                                message: 'Empiric transfusion may temporarily reduce bleeding, but without identifying the underlying defect, you risk under- or over-treating (e.g., missing hypofibrinogenemia).',
+                                consequence: 'Bleeding improves slightly but continues. The hematologist recommends comprehensive coagulation studies before further transfusion.'
+                            },
+                            'C': {
+                                type: 'suboptimal',
+                                title: 'Consider the Clinical Picture',
+                                message: 'HIT causes thrombocytopenia, but diffuse bleeding is not typical. HIT is usually thrombotic, not hemorrhagic. Starting argatroban without confirming HIT may worsen bleeding.',
+                                consequence: 'You calculate a 4Ts score which is low probability. The attending recommends comprehensive labs before anticoagulation changes.'
+                            },
+                            'D': {
+                                type: 'suboptimal',
+                                title: 'Timing Consideration',
+                                message: 'Imaging may be beneficial to evaluate for internal hemorrhage, but this patient has acute bleeding and is hypotensive. Resuscitation and stabilization should precede CT.',
+                                consequence: 'Transport is delayed due to hemodynamic instability. The ICU team recommends stabilizing the patient first with labs and targeted resuscitation.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 2 – Initial Workup',
+                        question: 'Which studies do you order? (Select all that apply)',
+                        type: 'multi',
+                        options: [
+                            { id: 'A', text: 'CBC with platelets', core: true },
+                            { id: 'B', text: 'PT/INR, aPTT', core: true },
+                            { id: 'C', text: 'Fibrinogen', core: true },
+                            { id: 'D', text: 'D-dimer', core: false },
+                            { id: 'E', text: 'CMP', core: false },
+                            { id: 'F', text: 'Lactate', core: false },
+                            { id: 'G', text: 'Type & screen / crossmatch', core: true },
+                            { id: 'H', text: 'Peripheral blood smear', core: false },
+                            { id: 'I', text: 'Hemolysis labs (LDH, haptoglobin, indirect bili)', core: false },
+                            { id: 'J', text: 'HIT testing (PF4 ELISA) + 4Ts score', core: false },
+                            { id: 'K', text: 'ADAMTS13 activity', core: false },
+                            { id: 'L', text: 'Stool Shiga toxin PCR', core: false },
+                            { id: 'M', text: 'TEG/ROTEM', core: true },
+                            { id: 'N', text: 'Blood cultures', core: false }
+                        ],
+                        coreLabs: ['A', 'B', 'C', 'G', 'M'],
+                        feedback: {
+                            allCore: {
+                                type: 'optimal',
+                                title: 'Comprehensive Workup',
+                                message: 'You ordered all critical studies. CBC, coagulation studies, fibrinogen, and TEG are essential for diagnosing and managing the coagulopathy. Type & screen ensures safe blood is available.'
+                            },
+                            missingCore: {
+                                type: 'suboptimal',
+                                title: 'Missing Critical Labs',
+                                message: 'Some essential labs were not ordered. Missing data may delay diagnosis or lead to inappropriate treatment.'
+                            },
+                            noCore: {
+                                type: 'incorrect',
+                                title: 'Insufficient Workup',
+                                message: 'The labs ordered are insufficient to diagnose the underlying coagulopathy. Please reconsider your selections.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 3 – Laboratory Results',
+                        showResults: true,
+                        labResults: [
+                            { label: 'Platelets', value: '38k', abnormal: true, note: '(↓ from 165k yesterday)' },
+                            { label: 'PT', value: '24 sec', abnormal: true },
+                            { label: 'INR', value: '2.4', abnormal: true },
+                            { label: 'aPTT', value: '68 sec', abnormal: true },
+                            { label: 'Fibrinogen', value: '90 mg/dL', abnormal: true },
+                            { label: 'D-dimer', value: 'Markedly elevated', abnormal: true },
+                            { label: 'LDH', value: 'Mildly elevated', abnormal: false },
+                            { label: 'Haptoglobin', value: 'Normal', abnormal: false },
+                            { label: 'Peripheral smear', value: 'Rare schistocytes', abnormal: false },
+                            { label: 'Creatinine', value: '2.1 mg/dL', abnormal: true, note: '(AKI)' },
+                            { label: 'Lactate', value: '5.2 mmol/L', abnormal: true }
+                        ],
+                        question: 'Which diagnosis best explains this pattern?',
+                        type: 'single',
+                        options: [
+                            { id: 'A', text: 'DIC (Disseminated Intravascular Coagulation)', optimal: true },
+                            { id: 'B', text: 'HIT (Heparin-Induced Thrombocytopenia)', optimal: false },
+                            { id: 'C', text: 'TTP (Thrombotic Thrombocytopenic Purpura)', optimal: false },
+                            { id: 'D', text: 'HUS (Hemolytic Uremic Syndrome)', optimal: false },
+                            { id: 'E', text: 'Liver failure–related coagulopathy', optimal: false }
+                        ],
+                        feedback: {
+                            'A': {
+                                type: 'optimal',
+                                title: 'Correct Diagnosis',
+                                message: 'The combination of thrombocytopenia, prolonged PT/PTT, low fibrinogen, and markedly elevated D-dimer are classic findings for DIC. The septic shock provides the underlying trigger.'
+                            },
+                            'B': {
+                                type: 'suboptimal',
+                                title: 'Consider the Lab Pattern',
+                                message: 'HIT causes thrombocytopenia but does not prolong PT/PTT or reduce fibrinogen. HIT is primarily thrombotic, not associated with consumptive coagulopathy.',
+                                consequence: 'Review of the 4Ts score and lab pattern redirects the diagnosis.'
+                            },
+                            'C': {
+                                type: 'suboptimal',
+                                title: 'Review the Hemolysis Pattern',
+                                message: 'TTP causes thrombocytopenia and hemolysis, but coagulation studies are usually normal. This patient has only rare schistocytes and normal haptoglobin.',
+                                consequence: 'The PLASMIC score is calculated as low probability. The consumptive coagulopathy pattern points elsewhere.'
+                            },
+                            'D': {
+                                type: 'suboptimal',
+                                title: 'Review the Hemolysis Pattern',
+                                message: 'HUS also causes MAHA and thrombocytopenia, but PT/PTT are typically normal. The coagulation abnormalities here suggest a different mechanism.',
+                                consequence: 'The absence of significant hemolysis and presence of coagulopathy redirects the diagnosis.'
+                            },
+                            'E': {
+                                type: 'suboptimal',
+                                title: 'Consider All Findings',
+                                message: 'Liver disease can prolong PT/PTT, but the acute platelet drop and very low fibrinogen with elevated D-dimer favor DIC over hepatic synthetic dysfunction.',
+                                consequence: 'Liver function tests are only mildly abnormal. The pattern favors consumptive coagulopathy.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 4 – Confirming & Managing DIC',
+                        question: 'What are your immediate management priorities? (Select all that apply)',
+                        type: 'multi',
+                        options: [
+                            { id: 'A', text: 'Treat underlying sepsis aggressively', core: true },
+                            { id: 'B', text: 'Transfuse blood products using TEG guidance', core: true },
+                            { id: 'C', text: 'Transfuse 2 units of FFP empirically', core: false },
+                            { id: 'D', text: 'Start therapeutic heparin', core: false, harmful: true },
+                            { id: 'E', text: 'Remove all central venous catheters and arterial lines', core: false, harmful: true }
+                        ],
+                        coreLabs: ['A', 'B'],
+                        feedback: {
+                            allCore: {
+                                type: 'optimal',
+                                title: 'Excellent Management Approach',
+                                message: 'Treating the underlying cause (sepsis) is the cornerstone of DIC management. TEG-guided transfusion ensures targeted replacement of specific deficiencies rather than empiric therapy.'
+                            },
+                            hasHarmful: {
+                                type: 'incorrect',
+                                title: 'Potentially Harmful Choice',
+                                message: 'Therapeutic heparin may worsen bleeding in hemorrhagic DIC. Removing central lines may lead to uncontrolled bleeding at insertion sites.'
+                            },
+                            missingCore: {
+                                type: 'suboptimal',
+                                title: 'Incomplete Management',
+                                message: 'While some interventions are appropriate, you may be missing critical components of DIC management.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 5 – Transfusion Planning',
+                        showTEG: true,
+                        tegResults: {
+                            rTime: { value: '18 min', abnormal: true, meaning: 'Prolonged (Factor deficiency)' },
+                            kTime: { value: '6.2 min', abnormal: true, meaning: 'Prolonged (Low fibrinogen)' },
+                            alpha: { value: '42°', abnormal: true, meaning: 'Low (Fibrinogen deficiency)' },
+                            ma: { value: '38 mm', abnormal: true, meaning: 'Low (Platelet dysfunction)' },
+                            ly30: { value: 'Normal', abnormal: false, meaning: 'No hyperfibrinolysis' }
+                        },
+                        question: 'Based on TEG results, which blood products are indicated? (Select all that apply)',
+                        type: 'multi',
+                        options: [
+                            { id: 'A', text: 'Fresh frozen plasma (FFP)', core: true },
+                            { id: 'B', text: 'Cryoprecipitate', core: true },
+                            { id: 'C', text: 'Platelets', core: true },
+                            { id: 'D', text: 'Tranexamic acid (TXA)', core: false, harmful: true },
+                            { id: 'E', text: 'Prothrombin complex concentrate (PCC)', core: false }
+                        ],
+                        coreLabs: ['A', 'B', 'C'],
+                        feedback: {
+                            allCore: {
+                                type: 'optimal',
+                                title: 'TEG-Guided Transfusion',
+                                message: 'Excellent! FFP addresses the prolonged R time (factor deficiency), cryoprecipitate addresses the prolonged K time and low alpha angle (fibrinogen), and platelets address the low MA.'
+                            },
+                            hasHarmful: {
+                                type: 'incorrect',
+                                title: 'Incorrect Product Selection',
+                                message: 'TXA is indicated for hyperfibrinolysis (elevated LY30), which is not present in this patient. PCC only replaces vitamin K-dependent factors and does not address the global consumptive coagulopathy.'
+                            },
+                            missingCore: {
+                                type: 'suboptimal',
+                                title: 'Incomplete Transfusion Plan',
+                                message: 'Some TEG abnormalities are not being addressed. Bleeding may persist without complete correction of all deficiencies.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 6 – Reassessment',
+                        reassessment: {
+                            text: 'After targeted transfusion, repeat labs show improvement:',
+                            labs: [
+                                { label: 'Platelets', value: '72k', note: '(↑ from 38k)' },
+                                { label: 'Fibrinogen', value: '160 mg/dL', note: '(↑ from 90)' },
+                                { label: 'INR', value: '1.6', note: '(↓ from 2.4)' },
+                                { label: 'Clinical', value: 'Bleeding resolved, pressor requirement decreased' }
+                            ]
+                        },
+                        question: 'What is the most important ongoing management step?',
+                        type: 'single',
+                        options: [
+                            { id: 'A', text: 'Continue directed treatment of sepsis', optimal: true },
+                            { id: 'B', text: 'Start therapeutic anticoagulation', optimal: false },
+                            { id: 'C', text: 'Continue scheduled FFP and platelets until labs normalize', optimal: false },
+                            { id: 'D', text: 'Start corticosteroids to suppress inflammation and halt coagulation cascade', optimal: false }
+                        ],
+                        feedback: {
+                            'A': {
+                                type: 'optimal',
+                                title: 'Correct Approach',
+                                message: 'DIC resolves only when the underlying cause is controlled. Continued source control, appropriate antibiotics, and hemodynamic support are essential. Consider resuming DVT prophylaxis once bleeding has resolved.'
+                            },
+                            'B': {
+                                type: 'suboptimal',
+                                title: 'Not Indicated',
+                                message: 'There is no indication for therapeutic anticoagulation in bleeding-predominant DIC. This may worsen hemorrhage. DVT prophylaxis can be considered once stable.',
+                                consequence: 'Anticoagulation is held. The team focuses on sepsis management.'
+                            },
+                            'C': {
+                                type: 'suboptimal',
+                                title: 'Avoid Lab-Driven Transfusion',
+                                message: 'Transfusions should be goal-directed, not laboratory-driven. Ongoing transfusion solely to normalize labs increases risk of volume overload, TRALI, and thrombosis.',
+                                consequence: 'Transfusion is guided by clinical bleeding and TEG, not routine lab normalization.'
+                            },
+                            'D': {
+                                type: 'suboptimal',
+                                title: 'No Evidence for DIC Treatment',
+                                message: 'There is no evidence supporting corticosteroids specifically for DIC treatment. While steroids may be indicated for refractory septic shock, they do not correct consumptive coagulopathy.',
+                                consequence: 'Steroids are deferred unless indicated for adrenal insufficiency or refractory shock.'
+                            }
+                        }
+                    }
+                ],
+                summary: {
+                    finalDiagnosis: 'Sepsis-associated disseminated intravascular coagulation (bleeding phenotype)',
+                    outcome: 'With source control, antibiotics, and TEG-guided transfusion, the patient stabilizes, is weaned off vasopressors, and eventually transfers out of the ICU.',
+                    keyPoints: [
+                        'DIC is characterized by thrombocytopenia, prolonged PT/PTT, low fibrinogen, and elevated D-dimer',
+                        'Lab evaluation should precede empiric treatment to identify the specific coagulopathy',
+                        'TEG provides functional assessment of coagulation and guides targeted transfusion',
+                        'Treat the underlying cause – DIC resolves only when the trigger is controlled',
+                        'Transfuse to clinical endpoints, not laboratory normalization'
+                    ]
+                }
+            },
+            2: {
+                title: 'Thrombotic Thrombocytopenic Purpura (TTP)',
+                diagnosis: 'Thrombotic Thrombocytopenic Purpura',
+                steps: [
+                    {
+                        part: 'Part 1 – Emergency Department Presentation',
+                        patientInfo: {
+                            description: 'A 42-year-old female presents to the ED with 2 days of fatigue, headache, and confusion. Her husband reports she has been "not herself" and had a brief episode of slurred speech this morning that resolved.',
+                            nurseCall: '"She\'s confused and has petechiae all over. Her urine looks dark."',
+                            vitals: [
+                                { label: 'Temp', value: '38.2°C', critical: false },
+                                { label: 'HR', value: '108 bpm', critical: false },
+                                { label: 'BP', value: '142/88', critical: false },
+                                { label: 'SpO₂', value: '98% on RA', critical: false },
+                                { label: 'GCS', value: '13 (E4V4M5)', critical: true }
+                            ],
+                            exam: 'Disoriented to time and place, scattered petechiae on trunk and extremities, scleral icterus, no focal motor deficits, dark urine in Foley.'
+                        },
+                        question: 'What is your initial approach?',
+                        type: 'single',
+                        options: [
+                            { id: 'A', text: 'Obtain CT head to rule out stroke', optimal: false },
+                            { id: 'B', text: 'Order comprehensive lab evaluation including CBC, coagulation studies, and hemolysis labs', optimal: true },
+                            { id: 'C', text: 'Start empiric antibiotics for suspected meningitis', optimal: false },
+                            { id: 'D', text: 'Transfuse platelets for the petechiae', optimal: false }
+                        ],
+                        feedback: {
+                            'B': {
+                                type: 'optimal',
+                                title: 'Excellent Approach',
+                                message: 'The combination of altered mental status, petechiae, and jaundice suggests a thrombotic microangiopathy. Lab evaluation will help differentiate TTP, HUS, DIC, and other causes.'
+                            },
+                            'A': {
+                                type: 'suboptimal',
+                                title: 'Consider the Full Picture',
+                                message: 'While neurologic symptoms warrant evaluation, the presence of petechiae and jaundice suggests a systemic process. Labs should be obtained first to guide management.',
+                                consequence: 'CT head shows no acute findings. The team proceeds with comprehensive lab evaluation.'
+                            },
+                            'C': {
+                                type: 'suboptimal',
+                                title: 'Low Suspicion for Meningitis',
+                                message: 'The patient has no meningeal signs, and the petechiae with jaundice suggest a hematologic process rather than meningococcemia.',
+                                consequence: 'LP is deferred. Labs reveal a microangiopathic process.'
+                            },
+                            'D': {
+                                type: 'incorrect',
+                                title: '⚠️ Potentially Dangerous',
+                                message: 'Platelet transfusion in TTP can be catastrophic – it provides "fuel to the fire" for ongoing microvascular thrombosis and can precipitate strokes, MI, or death.',
+                                consequence: 'The hematologist urgently advises against platelet transfusion until TTP is ruled out.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 2 – Initial Workup',
+                        question: 'Which studies do you order? (Select all that apply)',
+                        type: 'multi',
+                        options: [
+                            { id: 'A', text: 'CBC with platelets', core: true },
+                            { id: 'B', text: 'PT/INR, aPTT', core: true },
+                            { id: 'C', text: 'Peripheral blood smear', core: true },
+                            { id: 'D', text: 'LDH', core: true },
+                            { id: 'E', text: 'Haptoglobin', core: true },
+                            { id: 'F', text: 'Indirect bilirubin', core: false },
+                            { id: 'G', text: 'Reticulocyte count', core: false },
+                            { id: 'H', text: 'Creatinine', core: true },
+                            { id: 'I', text: 'ADAMTS13 activity', core: true },
+                            { id: 'J', text: 'Direct Coombs test', core: false },
+                            { id: 'K', text: 'Fibrinogen', core: false },
+                            { id: 'L', text: 'HIV, Hepatitis panel', core: false }
+                        ],
+                        coreLabs: ['A', 'B', 'C', 'D', 'E', 'H', 'I'],
+                        feedback: {
+                            allCore: {
+                                type: 'optimal',
+                                title: 'Comprehensive TMA Workup',
+                                message: 'You ordered essential studies for thrombotic microangiopathy evaluation. ADAMTS13 activity is critical for TTP diagnosis, though treatment should not be delayed awaiting results.'
+                            },
+                            missingCore: {
+                                type: 'suboptimal',
+                                title: 'Missing Critical Labs',
+                                message: 'Some essential labs were not ordered. ADAMTS13 is critical for confirming TTP, and hemolysis labs are essential for TMA diagnosis.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 3 – Laboratory Results',
+                        showResults: true,
+                        labResults: [
+                            { label: 'Platelets', value: '18k', abnormal: true },
+                            { label: 'Hemoglobin', value: '7.2 g/dL', abnormal: true },
+                            { label: 'PT/INR', value: 'Normal', abnormal: false },
+                            { label: 'aPTT', value: 'Normal', abnormal: false },
+                            { label: 'LDH', value: '1,842 U/L', abnormal: true, note: '(markedly elevated)' },
+                            { label: 'Haptoglobin', value: '<10 mg/dL', abnormal: true, note: '(undetectable)' },
+                            { label: 'Indirect bilirubin', value: '3.8 mg/dL', abnormal: true },
+                            { label: 'Peripheral smear', value: 'Numerous schistocytes', abnormal: true },
+                            { label: 'Creatinine', value: '1.4 mg/dL', abnormal: false, note: '(mild elevation)' },
+                            { label: 'Reticulocyte count', value: '8.2%', abnormal: true }
+                        ],
+                        question: 'Based on these results, what is the most likely diagnosis?',
+                        type: 'single',
+                        options: [
+                            { id: 'A', text: 'DIC (Disseminated Intravascular Coagulation)', optimal: false },
+                            { id: 'B', text: 'TTP (Thrombotic Thrombocytopenic Purpura)', optimal: true },
+                            { id: 'C', text: 'HUS (Hemolytic Uremic Syndrome)', optimal: false },
+                            { id: 'D', text: 'Autoimmune hemolytic anemia (AIHA)', optimal: false },
+                            { id: 'E', text: 'ITP (Immune Thrombocytopenic Purpura)', optimal: false }
+                        ],
+                        feedback: {
+                            'B': {
+                                type: 'optimal',
+                                title: 'Correct Diagnosis',
+                                message: 'This is classic TTP: severe thrombocytopenia, MAHA (schistocytes, elevated LDH, undetectable haptoglobin), neurologic symptoms, and importantly, NORMAL PT/PTT. The PLASMIC score is high, indicating high probability of severe ADAMTS13 deficiency.'
+                            },
+                            'A': {
+                                type: 'suboptimal',
+                                title: 'Review the Coagulation Studies',
+                                message: 'DIC would show prolonged PT/PTT and low fibrinogen. This patient has normal coagulation studies, which is typical for TTP.',
+                                consequence: 'The normal PT/PTT rules out significant DIC. TTP remains the leading diagnosis.'
+                            },
+                            'C': {
+                                type: 'suboptimal',
+                                title: 'Consider the Clinical Features',
+                                message: 'HUS typically presents with more prominent renal failure and often follows diarrheal illness. The neurologic symptoms and only mild creatinine elevation favor TTP.',
+                                consequence: 'Stool studies are negative. The neurologic predominance supports TTP.'
+                            },
+                            'D': {
+                                type: 'suboptimal',
+                                title: 'Schistocytes Are Key',
+                                message: 'AIHA causes hemolysis but would not produce schistocytes or thrombocytopenia. The peripheral smear showing fragmented RBCs indicates microangiopathic hemolysis.',
+                                consequence: 'Direct Coombs is negative. The schistocytes point to mechanical hemolysis.'
+                            },
+                            'E': {
+                                type: 'suboptimal',
+                                title: 'Missing the Hemolysis',
+                                message: 'ITP causes isolated thrombocytopenia without hemolysis. This patient has clear evidence of MAHA which is not seen in ITP.',
+                                consequence: 'The hemolysis rules out simple ITP. A microangiopathic process is present.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 4 – Immediate Management',
+                        plasmicScore: {
+                            title: 'PLASMIC Score Calculation',
+                            items: [
+                                { criterion: 'Platelet count <30 × 10⁹/L', points: 1, met: true },
+                                { criterion: 'Hemolysis present', points: 1, met: true },
+                                { criterion: 'No active cancer', points: 1, met: true },
+                                { criterion: 'No stem cell or organ transplant', points: 1, met: true },
+                                { criterion: 'MCV <90 fL', points: 1, met: true },
+                                { criterion: 'INR <1.5', points: 1, met: true },
+                                { criterion: 'Creatinine <2.0 mg/dL', points: 1, met: true }
+                            ],
+                            total: 7,
+                            interpretation: 'Score 7 = High risk (72% probability of severe ADAMTS13 deficiency)'
+                        },
+                        question: 'What is your immediate management? (Select all that apply)',
+                        type: 'multi',
+                        options: [
+                            { id: 'A', text: 'Emergent plasma exchange (PLEX)', core: true },
+                            { id: 'B', text: 'High-dose corticosteroids (methylprednisolone 1g IV)', core: true },
+                            { id: 'C', text: 'Platelet transfusion for severe thrombocytopenia', core: false, harmful: true },
+                            { id: 'D', text: 'Caplacizumab (anti-vWF nanobody)', core: false },
+                            { id: 'E', text: 'Wait for ADAMTS13 results before starting treatment', core: false, harmful: true },
+                            { id: 'F', text: 'Hematology consult', core: true }
+                        ],
+                        coreLabs: ['A', 'B', 'F'],
+                        feedback: {
+                            allCore: {
+                                type: 'optimal',
+                                title: 'Excellent – Life-Saving Treatment Initiated',
+                                message: 'PLEX is the cornerstone of TTP treatment – it removes autoantibodies and replaces ADAMTS13. Steroids suppress ongoing antibody production. Do NOT wait for ADAMTS13 results – untreated TTP has >90% mortality.'
+                            },
+                            hasHarmful: {
+                                type: 'incorrect',
+                                title: '⚠️ Critical Safety Issue',
+                                message: 'Platelet transfusion in TTP is contraindicated – it can trigger catastrophic thrombosis (stroke, MI). Waiting for ADAMTS13 delays life-saving treatment; untreated TTP mortality is >90%.'
+                            },
+                            missingCore: {
+                                type: 'suboptimal',
+                                title: 'Incomplete Management',
+                                message: 'PLEX must be initiated emergently. Every hour of delay increases mortality risk.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 5 – Treatment Response',
+                        reassessment: {
+                            text: 'After 3 days of daily PLEX, steroids, and caplacizumab:',
+                            labs: [
+                                { label: 'Platelets', value: '86k', note: '(↑ from 18k)' },
+                                { label: 'LDH', value: '420 U/L', note: '(↓ from 1,842)' },
+                                { label: 'Mental status', value: 'Alert and oriented' },
+                                { label: 'ADAMTS13 activity', value: '<5%', note: '(confirms TTP)' },
+                                { label: 'ADAMTS13 inhibitor', value: 'Positive', note: '(autoimmune TTP)' }
+                            ]
+                        },
+                        question: 'ADAMTS13 activity returns at <5% with positive inhibitor. What is the next step?',
+                        type: 'single',
+                        options: [
+                            { id: 'A', text: 'Continue PLEX until platelet count normalizes, then stop all treatment', optimal: false },
+                            { id: 'B', text: 'Continue PLEX, steroids, and add rituximab for refractory/relapsing disease prevention', optimal: true },
+                            { id: 'C', text: 'Stop PLEX since platelets are improving; continue steroids only', optimal: false },
+                            { id: 'D', text: 'Start therapeutic anticoagulation for microthrombi', optimal: false }
+                        ],
+                        feedback: {
+                            'B': {
+                                type: 'optimal',
+                                title: 'Appropriate Escalation',
+                                message: 'Continue PLEX until sustained remission (platelets >150k for 2+ days). Rituximab is added for autoimmune TTP with positive inhibitor to reduce relapse risk and achieve durable remission by depleting B-cells producing the anti-ADAMTS13 antibody.'
+                            },
+                            'A': {
+                                type: 'suboptimal',
+                                title: 'Risk of Relapse',
+                                message: 'Stopping treatment at platelet count normalization without addressing the underlying autoimmune process leads to high relapse rates. The positive inhibitor indicates ongoing autoantibody production.',
+                                consequence: 'Hematology recommends continued treatment and addition of rituximab.'
+                            },
+                            'C': {
+                                type: 'suboptimal',
+                                title: 'Premature Discontinuation',
+                                message: 'Stopping PLEX too early can lead to rapid relapse. PLEX should continue until sustained remission is achieved.',
+                                consequence: 'Patient relapses within 48 hours of stopping PLEX. Emergent PLEX is restarted.'
+                            },
+                            'D': {
+                                type: 'suboptimal',
+                                title: 'Not Standard Treatment',
+                                message: 'Anticoagulation is not routinely recommended in TTP. The microthrombi are platelet-rich, not fibrin-rich, and treatment focuses on restoring ADAMTS13 activity.',
+                                consequence: 'Anticoagulation is deferred. Standard TTP treatment continues.'
+                            }
+                        }
+                    }
+                ],
+                summary: {
+                    finalDiagnosis: 'Acquired autoimmune thrombotic thrombocytopenic purpura (TTP)',
+                    outcome: 'With PLEX, corticosteroids, caplacizumab, and rituximab, the patient achieves complete remission with normalized ADAMTS13 activity. She is discharged with close hematology follow-up.',
+                    keyPoints: [
+                        'TTP presents with thrombocytopenia, MAHA, and often neurologic symptoms with NORMAL PT/PTT',
+                        'PLASMIC score helps risk-stratify patients for severe ADAMTS13 deficiency',
+                        'DO NOT give platelets in suspected TTP – it can be fatal',
+                        'DO NOT wait for ADAMTS13 results – start PLEX emergently',
+                        'ADAMTS13 activity <10% confirms TTP; positive inhibitor indicates autoimmune etiology',
+                        'Rituximab is added for autoimmune TTP to achieve durable remission'
+                    ]
+                }
+            },
+            3: {
+                title: 'Heparin-Induced Thrombocytopenia (HIT)',
+                diagnosis: 'Heparin-Induced Thrombocytopenia',
+                steps: [
+                    {
+                        part: 'Part 1 – Post-Operative Complication',
+                        patientInfo: {
+                            description: 'A 68-year-old male is post-operative day 8 from CABG surgery. He has been receiving subcutaneous heparin 5000 units TID for DVT prophylaxis since POD 1. Nursing reports his left leg is swollen.',
+                            nurseCall: '"His left leg is really swollen and he\'s complaining of calf pain. Also, his platelet count dropped significantly on this morning\'s labs."',
+                            vitals: [
+                                { label: 'Temp', value: '37.4°C', critical: false },
+                                { label: 'HR', value: '92 bpm', critical: false },
+                                { label: 'BP', value: '138/82', critical: false },
+                                { label: 'SpO₂', value: '96% on 2L NC', critical: false },
+                                { label: 'RR', value: '18/min', critical: false }
+                            ],
+                            exam: 'Left lower extremity with 2+ pitting edema to mid-thigh, warmth, and tenderness along the medial thigh. Positive Homans sign. Surgical incisions healing well. No bleeding or oozing noted.'
+                        },
+                        labTrend: {
+                            title: 'Platelet Trend',
+                            data: [
+                                { day: 'Pre-op', value: '242k' },
+                                { day: 'POD 1', value: '198k' },
+                                { day: 'POD 3', value: '185k' },
+                                { day: 'POD 5', value: '156k' },
+                                { day: 'POD 8 (today)', value: '68k', abnormal: true }
+                            ]
+                        },
+                        question: 'What is your initial approach?',
+                        type: 'single',
+                        options: [
+                            { id: 'A', text: 'Order duplex ultrasound of left lower extremity and calculate 4Ts score', optimal: true },
+                            { id: 'B', text: 'Increase heparin to therapeutic dosing for suspected DVT', optimal: false },
+                            { id: 'C', text: 'Transfuse platelets for thrombocytopenia', optimal: false },
+                            { id: 'D', text: 'Order CT pulmonary angiogram to rule out PE', optimal: false }
+                        ],
+                        feedback: {
+                            'A': {
+                                type: 'optimal',
+                                title: 'Excellent Clinical Reasoning',
+                                message: 'The combination of new thrombocytopenia (>50% drop) occurring 5-10 days after heparin initiation with new thrombosis is classic for HIT. The 4Ts score will help determine pretest probability.'
+                            },
+                            'B': {
+                                type: 'incorrect',
+                                title: '⚠️ Dangerous – Could Be Fatal',
+                                message: 'If this is HIT, giving MORE heparin is contraindicated and could trigger catastrophic thrombosis, limb loss, or death. All heparin must be stopped immediately when HIT is suspected.',
+                                consequence: 'The pharmacist flags the order. HIT protocol is activated.'
+                            },
+                            'C': {
+                                type: 'suboptimal',
+                                title: 'Not Indicated',
+                                message: 'HIT is a prothrombotic condition, not a bleeding disorder. Platelet transfusion is not routinely recommended and does not address the underlying pathophysiology.',
+                                consequence: 'Hematology advises against platelet transfusion. HIT workup is initiated.'
+                            },
+                            'D': {
+                                type: 'suboptimal',
+                                title: 'Address the Leg First',
+                                message: 'While PE is a concern, the immediate priority is evaluating the symptomatic leg and addressing the potential HIT diagnosis. The 4Ts score should be calculated first.',
+                                consequence: 'Duplex ultrasound and 4Ts assessment are prioritized.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 2 – 4Ts Score Calculation',
+                        fourTsScore: {
+                            title: '4Ts Score Assessment',
+                            categories: [
+                                {
+                                    name: 'Thrombocytopenia',
+                                    options: [
+                                        { text: '>50% fall AND nadir ≥20k', points: 2, selected: true },
+                                        { text: '30-50% fall OR nadir 10-19k', points: 1 },
+                                        { text: '<30% fall OR nadir <10k', points: 0 }
+                                    ]
+                                },
+                                {
+                                    name: 'Timing',
+                                    options: [
+                                        { text: 'Day 5-10 OR ≤1 day if heparin in past 30 days', points: 2, selected: true },
+                                        { text: '>Day 10 OR timing unclear', points: 1 },
+                                        { text: '≤Day 4 without recent heparin', points: 0 }
+                                    ]
+                                },
+                                {
+                                    name: 'Thrombosis',
+                                    options: [
+                                        { text: 'Confirmed new thrombosis', points: 2, selected: true },
+                                        { text: 'Suspected thrombosis OR recurrent VTE', points: 1 },
+                                        { text: 'None', points: 0 }
+                                    ]
+                                },
+                                {
+                                    name: 'Other causes',
+                                    options: [
+                                        { text: 'No other cause evident', points: 2 },
+                                        { text: 'Possible other cause', points: 1, selected: true },
+                                        { text: 'Definite other cause', points: 0 }
+                                    ]
+                                }
+                            ],
+                            total: 7,
+                            interpretation: 'Score 6-8 = High probability (~50-80% chance of HIT)'
+                        },
+                        ultrasoundResult: 'Duplex ultrasound confirms acute DVT extending from left common femoral vein to popliteal vein.',
+                        question: 'Based on the 4Ts score and duplex results, what is your immediate action?',
+                        type: 'single',
+                        options: [
+                            { id: 'A', text: 'Stop all heparin products and start argatroban', optimal: true },
+                            { id: 'B', text: 'Continue heparin and wait for PF4 antibody results', optimal: false },
+                            { id: 'C', text: 'Stop heparin and start warfarin for DVT treatment', optimal: false },
+                            { id: 'D', text: 'Stop heparin and observe without anticoagulation', optimal: false }
+                        ],
+                        feedback: {
+                            'A': {
+                                type: 'optimal',
+                                title: 'Correct – HIT Protocol Activated',
+                                message: 'With high probability 4Ts score and confirmed thrombosis, immediate action is required. Stop ALL heparin (including flushes and heparin-coated lines) and start a non-heparin anticoagulant. Argatroban is preferred as it is hepatically cleared (this patient may need cardiac surgery).'
+                            },
+                            'B': {
+                                type: 'incorrect',
+                                title: '⚠️ Never Wait for Confirmatory Testing',
+                                message: 'DO NOT wait for PF4 results when HIT is clinically suspected. Continued heparin exposure can lead to catastrophic thrombosis, limb loss, and death. Stop heparin immediately.',
+                                consequence: 'Pharmacy flags urgent HIT protocol. All heparin is discontinued.'
+                            },
+                            'C': {
+                                type: 'incorrect',
+                                title: '⚠️ Warfarin Is Contraindicated',
+                                message: 'Warfarin is contraindicated in acute HIT. It depletes protein C faster than procoagulant factors, causing a transient hypercoagulable state that can precipitate venous limb gangrene and skin necrosis.',
+                                consequence: 'Warfarin is held. Non-heparin anticoagulant is initiated.'
+                            },
+                            'D': {
+                                type: 'suboptimal',
+                                title: 'Anticoagulation Required',
+                                message: 'HIT is highly prothrombotic. Without alternative anticoagulation, thrombosis rates exceed 50%. A non-heparin anticoagulant must be started.',
+                                consequence: 'Hematology recommends immediate alternative anticoagulation.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 3 – Laboratory Confirmation',
+                        question: 'Which tests do you order to confirm HIT? (Select all that apply)',
+                        type: 'multi',
+                        options: [
+                            { id: 'A', text: 'PF4/heparin ELISA (immunoassay)', core: true },
+                            { id: 'B', text: 'Serotonin release assay (SRA)', core: true },
+                            { id: 'C', text: 'PT/INR, aPTT', core: true },
+                            { id: 'D', text: 'Fibrinogen', core: false },
+                            { id: 'E', text: 'D-dimer', core: false },
+                            { id: 'F', text: 'Peripheral blood smear', core: false }
+                        ],
+                        coreLabs: ['A', 'B', 'C'],
+                        feedback: {
+                            allCore: {
+                                type: 'optimal',
+                                title: 'Appropriate Diagnostic Approach',
+                                message: 'PF4 ELISA is highly sensitive (good for ruling out HIT if negative). SRA is highly specific and confirms HIT when ELISA is positive. PT/PTT should be normal in HIT – this helps exclude DIC.'
+                            },
+                            missingCore: {
+                                type: 'suboptimal',
+                                title: 'Incomplete Workup',
+                                message: 'Both immunoassay and functional assay are recommended for complete HIT evaluation. Coagulation studies help exclude other causes.'
+                            }
+                        }
+                    },
+                    {
+                        part: 'Part 4 – Lab Results and Management',
+                        showResults: true,
+                        labResults: [
+                            { label: 'PF4/heparin ELISA', value: '2.8 OD units', abnormal: true, note: '(strongly positive, >2.0)' },
+                            { label: 'PT/INR', value: 'Normal', abnormal: false },
+                            { label: 'aPTT', value: 'Normal', abnormal: false },
+                            { label: 'Fibrinogen', value: 'Normal', abnormal: false },
+                            { label: 'SRA', value: 'Pending (sent to reference lab)', abnormal: false }
+                        ],
+                        argatrobanInfo: {
+                            title: 'Argatroban Monitoring',
+                            text: 'Patient is on argatroban infusion at 2 mcg/kg/min. Goal aPTT is 1.5-3x baseline.',
+                            currentAPTT: '58 seconds (baseline 28 sec)'
+                        },
+                        question: 'The SRA returns positive, confirming HIT. What is the next step in management?',
+                        type: 'single',
+                        options: [
+                            { id: 'A', text: 'Continue argatroban until platelets >150k, then transition to warfarin with overlap', optimal: true },
+                            { id: 'B', text: 'Stop argatroban now that HIT is confirmed and start DOAC', optimal: false },
+                            { id: 'C', text: 'Add aspirin for additional antithrombotic effect', optimal: false },
+                            { id: 'D', text: 'Place IVC filter and discontinue anticoagulation', optimal: false }
+                        ],
+                        feedback: {
+                            'A': {
+                                type: 'optimal',
+                                title: 'Correct Long-term Strategy',
+                                message: 'Continue non-heparin anticoagulation until platelet recovery (≥150k). Then transition to warfarin with at least
